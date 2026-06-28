@@ -3,124 +3,282 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Nuestra Tienda Geek</title>
+    <title>Gusi World - Catálogo de Mangas</title>
     <style>
-        /* Estética oscura e industrial para el stand */
-        body {
-            background-color: #121212;
-            color: #ffffff;
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            margin: 0;
-            padding: 20px;
+        /* --- ESTILOS GENERALES (Identidad Gusi World) --- */
+        :root {
+            --principal: #ff4757; /* Rojo/rosa otaku */
+            --oscuro: #1e1e24;
+            --gris-claro: #f1f2f6;
+            --texto: #2f3542;
         }
-        header {
-            text-align: center;
-            padding: 20px 0;
-            border-bottom: 2px solid #ff0055;
-            margin-bottom: 30px;
-        }
-        h1 { margin: 0; color: #ff0055; text-transform: uppercase; letter-spacing: 2px; }
-        p.subtitle { color: #888; margin-top: 5px; }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        body { background-color: var(--gris-claro); color: var(--texto); padding-bottom: 50px; }
         
-        /* Contenedor de Productos */
-        .catalogo {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
-            gap: 20px;
-            max-width: 1200px;
-            margin: 0 auto;
-        }
-        .producto {
-            background-color: #1e1e1e;
-            border: 1px solid #333;
-            border-radius: 8px;
-            padding: 15px;
-            text-align: center;
-            box-shadow: 0 4px 6px rgba(0,0,0,0.3);
-            transition: transform 0.2s;
-        }
-        .producto:hover {
-            transform: translateY(-5px);
-            border-color: #ff0055;
-        }
-        .producto img {
-            max-width: 100%;
-            height: 220px;
-            object-fit: cover;
-            border-radius: 4px;
-            background-color: #333;
-        }
-        .producto h3 { margin: 15px 0 5px 0; font-size: 1.2rem; }
-        .producto .estado { color: #00ffcc; font-size: 0.9rem; font-weight: bold; }
-        .producto .precio { font-size: 1.4rem; color: #ff0055; font-weight: bold; margin: 10px 0; }
+        header { background-color: var(--oscuro); color: white; text-align: center; padding: 30px 15px; border-bottom: 4px solid var(--principal); }
+        header h1 { font-size: 2.5rem; letter-spacing: 2px; text-transform: uppercase; color: var(--principal); }
+        header p { margin-top: 5px; opacity: 0.8; font-size: 1rem; }
+
+        .contenedor { max-width: 1024px; margin: 20px auto; padding: 0 15px; }
+
+        /* --- BARRA DE BÚSQUEDA --- */
+        .contenedor-buscador { margin-bottom: 25px; text-align: center; }
+        .input-buscador { width: 100%; max-width: 500px; padding: 12px 20px; font-size: 1rem; border: 2px solid var(--oscuro); border-radius: 25px; outline: none; transition: 0.3s; box-shadow: 0 4px 6px rgba(0,0,0,0.05); }
+        .input-buscador:focus { border-color: var(--principal); box-shadow: 0 4px 10px rgba(255, 71, 87, 0.2); }
+
+        /* --- FILTROS POR EDAD / DEMOGRAFÍA --- */
+        .categorias-menu { display: flex; justify-content: center; gap: 10px; margin-bottom: 30px; flex-wrap: wrap; }
+        .btn-categoria { background-color: white; border: 2px solid var(--oscuro); padding: 10px 20px; font-weight: bold; cursor: pointer; border-radius: 25px; transition: 0.3s; font-size: 1rem; }
+        .btn-categoria:hover, .btn-categoria.activo { background-color: var(--principal); color: white; border-color: var(--principal); }
+
+        /* --- SECCIONES DE DEMOGRAFÍAS --- */
+        .seccion-demografia { display: none; }
+        .seccion-demografia.activa { display: block; }
         
-        /* Botonera */
-        .btn-comprar {
-            background-color: #25d366; /* Verde WhatsApp */
-            color: white;
-            border: none;
-            padding: 10px 15px;
-            border-radius: 5px;
-            font-weight: bold;
-            cursor: pointer;
-            text-decoration: none;
-            display: inline-block;
-            width: 80%;
-            transition: background 0.2s;
-        }
-        .btn-comprar:hover { background-color: #128c7e; }
+        .titulo-demografia { font-size: 1.8rem; margin-bottom: 20px; border-left: 5px solid var(--principal); padding-left: 10px; color: var(--oscuro); text-transform: uppercase; }
+
+        /* --- SUB-DISTRIBUCIÓN POR OBRA (MANGAS) --- */
+        .bloque-manga { background-color: white; padding: 20px; border-radius: 12px; margin-bottom: 30px; box-shadow: 0 4px 6px rgba(0,0,0,0.05); transition: 0.3s; }
+        .titulo-manga { font-size: 1.4rem; color: var(--principal); margin-bottom: 15px; border-bottom: 1px solid #ddd; padding-bottom: 5px; display: flex; justify-content: space-between; align-items: center; text-transform: uppercase; font-weight: bold; }
+        .badge-editorial { font-size: 0.8rem; background: var(--oscuro); color: white; padding: 3px 8px; border-radius: 5px; text-transform: none; }
+
+        /* --- GRILLA DE TOMOS --- */
+        .grilla-tomos { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 15px; }
+        
+        .tarjeta-tomo { border: 1px solid #e1e1e1; border-radius: 8px; padding: 10px; text-align: center; background: #fafafa; display: flex; flex-direction: column; justify-content: space-between; transition: 0.2s; }
+        .tarjeta-tomo:hover { transform: translateY(-3px); box-shadow: 0 5px 10px rgba(0,0,0,0.1); }
+        
+        .tarjeta-tomo .numero { font-size: 1.2rem; font-weight: bold; margin-bottom: 5px; color: var(--oscuro); }
+        .tarjeta-tomo .estado { font-size: 0.8rem; font-weight: bold; padding: 2px 6px; border-radius: 4px; display: inline-block; margin-bottom: 10px; }
+        .estado.nuevo { background-color: #d4edda; color: #155724; }
+        .estado.usado { background-color: #fff3cd; color: #856404; }
+        
+        .tarjeta-tomo .precio { font-size: 1.1rem; font-weight: bold; color: var(--texto); margin-bottom: 10px; }
+        
+        .btn-pedir { background-color: #25d366; color: white; border: none; padding: 8px; font-weight: bold; border-radius: 5px; cursor: pointer; text-decoration: none; font-size: 0.9rem; display: block; transition: 0.2s; }
+        .btn-pedir:hover { background-color: #128c7e; }
+
+        /* Mensaje cuando no encuentra nada */
+        #mensaje-vacio { display: none; text-align: center; font-size: 1.2rem; padding: 30px; color: var(--texto); opacity: 0.7; }
     </style>
 </head>
 <body>
 
     <header>
-        <h1>Nuestra Tienda Geek</h1>
-        <p class="subtitle">Mangas, Cómics y Merchandising en Las Garcitas</p>
+        <h1>Gusi World</h1>
+        <p>Catálogo Digital - Stands Móviles en el Interior de Chaco</p>
     </header>
 
-    <main class="catalogo">
-        <!-- PRODUCTO 1 -->
-        <div class="producto">
-            <!-- Acá va la foto que saquen los cajeros (pueden subirla a la misma carpeta de GitHub) -->
-            <img src="chainsaw1.jpg" alt="Chainsaw Man Tomo 1">
-            <h3>Chainsaw Man #1</h3>
-            <span class="estado">Usado - Excelente estado</span>
-            <div class="precio">$5.400</div>
-            <button class="btn-comprar" onclick="pedirProducto('Chainsaw Man Tomo 1', '$5.400')">Pedir por WhatsApp</button>
+    <div class="contenedor">
+        
+        <!-- BARRA DE BÚSQUEDA NUEVA -->
+        <div class="contenedor-buscador">
+            <input type="text" id="buscador" class="input-buscador" placeholder="🔍 Buscar manga (ej: Naruto, Jojos...)" onkeyup="filtrarMangas()">
+        </div>
+        
+        <!-- Menú de navegación por edades/demografía -->
+        <div class="categorias-menu" id="menu-categorias">
+            <button class="btn-categoria activo" onclick="cambiarPestaña('shonen')">Shonen (Juvenil)</button>
+            <button class="btn-categoria" onclick="cambiarPestaña('seinen')">Seinen (+18 / Adultos)</button>
+            <button class="btn-categoria" onclick="cambiarPestaña('shojo')">Shojo (Romance/Drama)</button>
         </div>
 
-        <!-- PRODUCTO 2 -->
-        <div class="producto">
-            <img src="naruto1.jpg" alt="Naruto Tomo 1">
-            <h3>Naruto #1</h3>
-            <span class="estado">Nuevo</span>
-            <div class="precio">$7.000</div>
-            <button class="btn-comprar" onclick="pedirProducto('Naruto Tomo 1', '$7.000')">Pedir por WhatsApp</button>
+        <div id="mensaje-vacio">No se encontraron mangas con ese nombre... 😿</div>
+
+        <!-- ==========================================
+             SECCIÓN SHONEN
+             ========================================== -->
+        <div id="shonen" class="seccion-demografia activa">
+            <h2 class="titulo-demografia">Demografía Shonen</h2>
+
+            <!-- Bloque Manga: NARUTO -->
+            <div class="bloque-manga">
+                <div class="titulo-manga">
+                    Naruto <span class="badge-editorial">Panini</span>
+                </div>
+                <div class="grilla-tomos">
+                    <div class="tarjeta-tomo">
+                        <div>
+                            <div class="numero">Tomo #01</div>
+                            <span class="badge-estado estado usado">Usado (Impecable)</span>
+                        </div>
+                        <div>
+                            <div class="precio">$5.000</div>
+                            <a class="btn-pedir" href="https://wa.me/5493725000000?text=Hola%20Gusi%20World!%20Quiero%20el%20Tomo%201%20de%20Naruto%20(Usado)" target="_blank">Pedir por WA</a>
+                        </div>
+                    </div>
+
+                    <div class="tarjeta-tomo">
+                        <div>
+                            <div class="numero">Tomo #02</div>
+                            <span class="badge-estado estado nuevo">Nuevo</span>
+                        </div>
+                        <div>
+                            <div class="precio">$7.500</div>
+                            <a class="btn-pedir" href="https://wa.me/5493725000000?text=Hola%20Gusi%20World!%20Quiero%20el%20Tomo%202%20de%20Naruto%20(Nuevo)" target="_blank">Pedir por WA</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Bloque Manga: JUJUTSU KAISEN -->
+            <div class="bloque-manga">
+                <div class="titulo-manga">
+                    Jujutsu Kaisen <span class="badge-editorial">Ivrea</span>
+                </div>
+                <div class="grilla-tomos">
+                    <div class="tarjeta-tomo">
+                        <div>
+                            <div class="numero">Tomo #01</div>
+                            <span class="badge-estado estado usado">Usado</span>
+                        </div>
+                        <div>
+                            <div class="precio">$4.800</div>
+                            <a class="btn-pedir" href="https://wa.me/5493725000000?text=Hola%20Gusi%20World!%20Quiero%20el%20Tomo%201%20de%20Jujutsu%20Kaisen" target="_blank">Pedir por WA</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
         </div>
 
-        <!-- PRODUCTO 3 -->
-        <div class="producto">
-            <img src="stickers.jpg" alt="Pack Stickers Anime">
-            <h3>Pack x5 Stickers Anime</h3>
-            <span class="estado">Merchandising</span>
-            <div class="precio">$1.500</div>
-            <button class="btn-comprar" onclick="pedirProducto('Pack x5 Stickers Anime', '$1.500')">Pedir por WhatsApp</button>
-        </div>
-    </main>
+        <!-- ==========================================
+             SECCIÓN SEINEN
+             ========================================== -->
+        <div id="seinen" class="seccion-demografia">
+            <h2 class="titulo-demografia">Demografía Seinen</h2>
 
+            <!-- Bloque Manga: JOJO'S BIZARRE ADVENTURE -->
+            <div class="bloque-manga">
+                <div class="titulo-manga">
+                    Jojo's Bizarre Adventure <span class="badge-editorial">Ivrea</span>
+                </div>
+                <div class="grilla-tomos">
+                    <div class="tarjeta-tomo">
+                        <div>
+                            <div class="numero">Phantom Blood #1</div>
+                            <span class="badge-estado estado usado">Usado</span>
+                        </div>
+                        <div>
+                            <div class="precio">$6.500</div>
+                            <a class="btn-pedir" href="https://wa.me/5493725000000?text=Hola%20Gusi%20World!%20Quiero%20Jojos%20Phantom%20Blood%201" target="_blank">Pedir por WA</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Bloque Manga: BERSERK -->
+            <div class="bloque-manga">
+                <div class="titulo-manga">
+                    Berserk <span class="badge-editorial">Panini</span>
+                </div>
+                <div class="grilla-tomos">
+                    <div class="tarjeta-tomo">
+                        <div>
+                            <div class="numero">Tomo #01</div>
+                            <span class="badge-estado estado nuevo">Nuevo</span>
+                        </div>
+                        <div>
+                            <div class="precio">$7.500</div>
+                            <a class="btn-pedir" href="https://wa.me/5493725000000?text=Hola%20Gusi%20World!%20Quiero%20Berserk%201%20Nuevo" target="_blank">Pedir por WA</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- ==========================================
+             SECCIÓN SHOJO
+             ========================================== -->
+        <div id="shojo" class="seccion-demografia">
+            <h2 class="titulo-demografia">Demografía Shojo</h2>
+            <p style="text-align: center; padding: 20px; opacity: 0.6;">Próximamente más stock en esta categoría...</p>
+        </div>
+
+    </div>
+
+    <!-- LÓGICA DE INTERACTIVIDAD (Pestañas y Buscador) -->
     <script>
-        function pedirProducto(nombre, precio) {
-            // Reemplacen este número por el celular del grupo (con el código de país 54 y código de área sin el 15)
-            // Ejemplo: 543725400000
-            const telefono = "543725000000"; 
+        // Función para cambiar de pestaña manualmente
+        function cambiarPestaña(idDemografia) {
+            const secciones = document.querySelectorAll('.seccion-demografia');
+            secciones.forEach(sec => sec.classList.remove('activa'));
+
+            const botones = document.querySelectorAll('.btn-categoria');
+            botones.forEach(btn => btn.classList.remove('activo'));
+
+            document.getElementById(idDemografia).classList.add('activa');
+            event.currentTarget.classList.add('activo');
             
-            // Armamos el texto que le va a llegar a ustedes
-            const mensaje = encodeURIComponent(`¡Hola! Me interesa comprar el producto: *${nombre}* que está a un precio de *${precio}*. ¿Cómo coordinamos la entrega en el pueblo?`);
+            // Limpiar buscador al cambiar de pestaña para no confundir
+            document.getElementById('buscador').value = "";
+            filtrarMangas();
+        }
+
+        // Lógica del BUSCADOR en tiempo real
+        function filtrarMangas() {
+            const textoBuscado = document.getElementById('buscador').value.toLowerCase();
+            const bloquesMangas = document.querySelectorAll('.bloque-manga');
+            const secciones = document.querySelectorAll('.seccion-demografia');
+            const menuCategorias = document.getElementById('menu-categorias');
+            const mensajeVacio = document.getElementById('mensaje-vacio');
             
-            // Abre el chat de WhatsApp automático
-            window.open(`https://wa.me/${telefono}?text=${mensaje}`, '_blank');
+            let encontroAlgo = false;
+
+            // Si el usuario está escribiendo algo en el buscador
+            if (textoBuscado.length > 0) {
+                // Ocultamos el menú de pestañas para mostrar todo junto de corrido
+                menuCategorias.style.display = 'none';
+                
+                bloquesMangas.forEach(bloque => {
+                    // Busca el texto dentro del título del bloque (nombre del manga)
+                    const nombreManga = bloque.querySelector('.titulo-manga').textContent.toLowerCase();
+                    
+                    if (nombreManga.includes(textoBuscado)) {
+                        bloque.style.display = 'block';
+                        encontroAlgo = true;
+                    } else {
+                        bloque.style.display = 'none';
+                    }
+                });
+
+                // Forzar a que todas las secciones demográficas se abran para mostrar los resultados cruzados
+                secciones.forEach(sec => sec.classList.add('activa'));
+
+            } else {
+                // Si el buscador está vacío, volvemos al sistema normal de pestañas
+                menuCategorias.style.display = 'flex';
+                
+                // Mostramos todos los bloques de vuelta
+                bloquesMangas.forEach(bloque => bloque.style.display = 'block');
+                
+                // Reseteamos para que quede activa solo la primera pestaña (Shonen) o la que elijan
+                secciones.forEach((sec, index) => {
+                    if (index === 0) {
+                        sec.classList.add('activa');
+                    } else {
+                        sec.classList.remove('activa');
+                    }
+                });
+                
+                const botones = document.querySelectorAll('.btn-categoria');
+                botones.forEach((btn, index) => {
+                    if (index === 0) btn.classList.add('activo');
+                    else btn.classList.remove('activo');
+                });
+                
+                encontroAlgo = true;
+            }
+
+            // Mostrar cartel de error si no coincide ningún nombre
+            if (encontroAlgo) {
+                mensajeVacio.style.display = 'none';
+            } else {
+                mensajeVacio.style.display = 'block';
+            }
         }
     </script>
-
 </body>
 </html>
